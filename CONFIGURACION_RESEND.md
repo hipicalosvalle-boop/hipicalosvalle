@@ -38,6 +38,5 @@ Sube los cambios realizados en estos archivos:
 - `package.json`
 - `.env.example`
 - `CONFIGURACION_RESEND.md` (nuevo)
-- Y confirma el borrado de `CONFIGURACION_EMAILJS.md`.
 
 *(No subas ningún archivo `.env` con claves reales).*

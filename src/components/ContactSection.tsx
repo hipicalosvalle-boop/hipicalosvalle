@@ -189,10 +189,11 @@ export function ContactSection({
 
       if (!response.ok || responseData?.ok !== true) {
         setSubmitState('error');
-        setFeedbackMessage(
-          responseData?.error ||
-            `No hemos podido enviar tu mensaje en este momento. Por favor, inténtalo de nuevo o contáctanos directamente en ${SCHOOL_CONTACT.email} o en el ${SCHOOL_CONTACT.phoneDisplay}.`
-        );
+        const fallbackError =
+          response.status === 404
+            ? `El endpoint de Resend (/api/contact) no está activo en este entorno de vista previa. Despliega el proyecto en Vercel con la variable RESEND_API_KEY configurada, o contacta en ${SCHOOL_CONTACT.email} / ${SCHOOL_CONTACT.phoneDisplay}.`
+            : `No hemos podido enviar tu mensaje mediante Resend en este momento. Por favor, inténtalo de nuevo o contáctanos directamente en ${SCHOOL_CONTACT.email} o en el ${SCHOOL_CONTACT.phoneDisplay}.`;
+        setFeedbackMessage(responseData?.error || fallbackError);
         return;
       }
 
