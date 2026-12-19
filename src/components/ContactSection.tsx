@@ -187,23 +187,13 @@ export function ContactSection({
     const templateId = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? '').trim();
     const publicKey = (import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? '').trim();
 
-    // Note: The recipient address (hipicalosvalle@gmail.com) is fixed inside the EmailJS template
-    // and is intentionally NOT sent as a client-editable parameter.
     const templateParams = {
-      subject: 'Nueva consulta web - Escuela de Equitación Los Valle',
-      from_name: values.fullName.trim(),
-      from_email: values.email.trim(),
-      reply_to: values.email.trim(),
-      phone: values.phone.trim(),
-      service: values.service,
-      experience_level: values.experienceLevel,
-      message: values.message.trim(),
-      privacy_accepted: 'Sí',
-      submitted_at: new Intl.DateTimeFormat('es-ES', {
-        dateStyle: 'full',
-        timeStyle: 'short',
-        timeZone: 'Europe/Madrid',
-      }).format(new Date()),
+      nombre: values.fullName.trim(),
+      telefono: values.phone.trim(),
+      email: values.email.trim(),
+      servicio: values.service,
+      nivel: values.experienceLevel,
+      mensaje: values.message.trim(),
     };
 
     try {
@@ -463,7 +453,7 @@ export function ContactSection({
                   </label>
                   <input
                     id="contact-fullName"
-                    name="fullName"
+                    name="nombre"
                     type="text"
                     required
                     autoComplete="name"
@@ -492,7 +482,7 @@ export function ContactSection({
                   </label>
                   <input
                     id="contact-phone"
-                    name="phone"
+                    name="telefono"
                     type="tel"
                     required
                     autoComplete="tel"
@@ -552,7 +542,7 @@ export function ContactSection({
                   </label>
                   <select
                     id="contact-service"
-                    name="service"
+                    name="servicio"
                     value={values.service}
                     onChange={(e) => updateField('service', e.target.value as ServiceFormOption)}
                     className="mt-1.5 w-full rounded-sm border border-[#C49A45]/40 bg-white px-3.5 py-2.5 text-sm text-[#202020] transition-colors focus:border-[#760F20] focus:outline-none"
@@ -574,7 +564,7 @@ export function ContactSection({
                   </label>
                   <select
                     id="contact-experience"
-                    name="experienceLevel"
+                    name="nivel"
                     value={values.experienceLevel}
                     onChange={(e) =>
                       updateField(
@@ -602,7 +592,7 @@ export function ContactSection({
                 </label>
                 <textarea
                   id="contact-message"
-                  name="message"
+                  name="mensaje"
                   rows={4}
                   required
                   value={values.message}

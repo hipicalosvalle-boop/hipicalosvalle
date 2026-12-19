@@ -15,44 +15,40 @@ El formulario de contacto de esta web está preparado para enviar correos reales
 2. Configura los campos de la plantilla exactamente así:
    - **To Email (destinatario fijo)**: `hipicalosvalle@gmail.com`  
      *(Importante: déjalo escrito como dirección fija, NO uses ninguna variable para que ningún visitante pueda modificar el destinatario).*
-   - **Subject (asunto)**: `{{subject}}` (o directamente: `Nueva consulta web - Escuela de Equitación Los Valle`)
-   - **Reply To**: `{{reply_to}}`
-   - **From Name**: `{{from_name}}`
-3. En el cuerpo del mensaje puedes copiar esta plantilla:
+   - **Subject (asunto)**: `Nueva consulta web - Escuela de Equitación Los Valle`
+   - **Reply To**: `{{email}}`
+   - **From Name**: `{{nombre}}`
+3. En el cuerpo del mensaje puedes usar estas variables exactas:
 
 ```text
 Nueva consulta recibida desde la web de Escuela de Equitación Los Valle.
 
-Nombre y apellidos: {{from_name}}
-Teléfono: {{phone}}
-Correo electrónico: {{from_email}}
-Servicio de interés: {{service}}
-Nivel de experiencia: {{experience_level}}
+Nombre y apellidos: {{nombre}}
+Teléfono: {{telefono}}
+Correo electrónico: {{email}}
+Servicio de interés: {{servicio}}
+Nivel de experiencia: {{nivel}}
 
 Mensaje:
-{{message}}
-
----
-Aceptación de Política de Privacidad: {{privacy_accepted}}
-Fecha de envío: {{submitted_at}}
+{{mensaje}}
 ```
 
 4. Guarda la plantilla y copia el **Template ID** (ejemplo: `template_xxxxxxx`).
 
 ## 3. Variables exactas que envía el código
 
-El formulario envía exactamente este objeto de parámetros a EmailJS:
+El formulario envía exactamente este objeto `templateParams` a `emailjs.send()`:
 
-- `subject`: `Nueva consulta web - Escuela de Equitación Los Valle`
-- `from_name`: Nombre y apellidos del visitante
-- `from_email`: Correo electrónico del visitante
-- `reply_to`: Correo electrónico del visitante (para responder directamente)
-- `phone`: Teléfono del visitante
-- `service`: Servicio seleccionado en el desplegable
-- `experience_level`: Nivel de experiencia seleccionado
-- `message`: Mensaje escrito por el visitante
-- `privacy_accepted`: `Sí`
-- `submitted_at`: Fecha y hora local de envío en España
+```ts
+{
+  nombre: values.fullName.trim(),
+  telefono: values.phone.trim(),
+  email: values.email.trim(),
+  servicio: values.service,
+  nivel: values.experienceLevel,
+  mensaje: values.message.trim(),
+}
+```
 
 ## 4. Obtener la Public Key
 
@@ -80,7 +76,3 @@ VITE_EMAILJS_PUBLIC_KEY=tu_public_key
    - `VITE_EMAILJS_TEMPLATE_ID`
    - `VITE_EMAILJS_PUBLIC_KEY`
 4. Guarda y realiza un **Redeploy** desde la pestaña *Deployments* para que Vite incorpore las variables en la compilación final.
-
-## 7. Comprobación en pantalla
-
-Si falta alguna de las tres variables, el formulario mostrará automáticamente un aviso claro indicando qué variable exacta falta por configurar y nunca simulará un envío falso.
