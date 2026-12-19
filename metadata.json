@@ -1,0 +1,6 @@
+{
+  "name": "Escuela de Equitación Los Valle",
+  "description": "Escuela de equitación en Brunete (Madrid). Clases de iniciación, doma clásica, salto, campamentos y paseos por el campo para niños y adultos en grupos de 3-4 personas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
