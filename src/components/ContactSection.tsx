@@ -391,7 +391,7 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Right Column: Real EmailJS Contact Form */}
+          {/* Right Column: Contact Form (/api/contact via Resend) */}
           <div className="rounded-sm border border-[#C49A45]/30 bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
             <h3 className="font-serif text-3xl font-semibold text-[#202020]">
               Envíanos tu consulta
