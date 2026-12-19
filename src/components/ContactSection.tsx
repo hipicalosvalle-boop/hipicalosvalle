@@ -1,5 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
-import emailjs from '@emailjs/browser';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -43,20 +42,6 @@ interface FormValues {
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 
-function getMissingEmailJsVars(): string[] {
-  const missing: string[] = [];
-  if (!import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim()) {
-    missing.push('VITE_EMAILJS_SERVICE_ID');
-  }
-  if (!import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim()) {
-    missing.push('VITE_EMAILJS_TEMPLATE_ID');
-  }
-  if (!import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim()) {
-    missing.push('VITE_EMAILJS_PUBLIC_KEY');
-  }
-  return missing;
-}
-
 function validateForm(values: FormValues): FormErrors {
   const errors: FormErrors = {};
   const trimmedName = values.fullName.trim();
@@ -96,8 +81,7 @@ export function ContactSection({
   onOpenLegal,
 }: ContactSectionProps) {
   const { ref, isVisible } = useReveal<HTMLDivElement>();
-  const missingEnvVars = getMissingEmailJsVars();
-  const isEmailJsConfigured = missingEnvVars.length === 0;
+  const formLoadedAtRef = useRef<number>(Date.now());
 
   const [values, setValues] = useState<FormValues>({
     fullName: '',
@@ -171,33 +155,46 @@ export function ContactSection({
       // Ignore storage access restrictions
     }
 
-    if (!isEmailJsConfigured) {
-      setSubmitState('error');
-      setFeedbackMessage(
-        `El envío automático aún no está activo porque faltan las variables de configuración de EmailJS: ${missingEnvVars.join(', ')}. Mientras tanto, puedes escribirnos a ${SCHOOL_CONTACT.email} o llamarnos al ${SCHOOL_CONTACT.phoneDisplay}.`
-      );
-      return;
-    }
-
     setIsSubmitting(true);
     setSubmitState('idle');
     setFeedbackMessage('');
 
-    const serviceId = (import.meta.env.VITE_EMAILJS_SERVICE_ID ?? '').trim();
-    const templateId = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? '').trim();
-    const publicKey = (import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? '').trim();
-
-    const templateParams = {
+    const payload = {
       nombre: values.fullName.trim(),
       telefono: values.phone.trim(),
       email: values.email.trim(),
       servicio: values.service,
       nivel: values.experienceLevel,
       mensaje: values.message.trim(),
+      privacidadAceptada: values.privacyAccepted,
+      website: values.website,
+      formLoadedAt: formLoadedAtRef.current,
     };
 
     try {
-      await emailjs.send(serviceId, templateId, templateParams, { publicKey });
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      let responseData: { ok?: boolean; error?: string } | null = null;
+      try {
+        responseData = (await response.json()) as { ok?: boolean; error?: string };
+      } catch {
+        responseData = null;
+      }
+
+      if (!response.ok || responseData?.ok !== true) {
+        setSubmitState('error');
+        setFeedbackMessage(
+          responseData?.error ||
+            `No hemos podido enviar tu mensaje en este momento. Por favor, inténtalo de nuevo o contáctanos directamente en ${SCHOOL_CONTACT.email} o en el ${SCHOOL_CONTACT.phoneDisplay}.`
+        );
+        return;
+      }
 
       try {
         window.localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
@@ -219,12 +216,13 @@ export function ContactSection({
         privacyAccepted: false,
         website: '',
       });
+      formLoadedAtRef.current = Date.now();
       onServiceChange('Información general');
       setErrors({});
     } catch {
       setSubmitState('error');
       setFeedbackMessage(
-        `No hemos podido enviar tu mensaje en este momento. Por favor, inténtalo de nuevo o contáctanos directamente en ${SCHOOL_CONTACT.email} o en el ${SCHOOL_CONTACT.phoneDisplay}.`
+        `No hemos podido conectar con el servidor de envío en este momento. Por favor, inténtalo de nuevo o contáctanos directamente en ${SCHOOL_CONTACT.email} o en el ${SCHOOL_CONTACT.phoneDisplay}.`
       );
     } finally {
       setIsSubmitting(false);
@@ -401,32 +399,6 @@ export function ContactSection({
             <p className="mt-2 text-sm text-[#524A46]">
               Los campos marcados con <span className="text-[#760F20]">*</span> son obligatorios.
             </p>
-
-            {/* Transparent Notice when EmailJS env variables are missing */}
-            {!isEmailJsConfigured && (
-              <div
-                role="status"
-                className="mt-5 flex items-start gap-3 rounded-sm border border-[#C49A45]/50 bg-[#FFF4E7] p-4 text-sm text-[#202020]"
-              >
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#760F20]"
-                  aria-hidden="true"
-                />
-                <div className="leading-relaxed">
-                  <p className="font-semibold text-[#760F20]">
-                    Configuración de EmailJS pendiente
-                  </p>
-                  <p className="mt-1 text-[#524A46]">
-                    Faltan por definir las siguientes variables de entorno para activar el envío
-                    real a {SCHOOL_CONTACT.email}:{' '}
-                    <span className="font-medium text-[#202020]">
-                      {missingEnvVars.join(', ')}
-                    </span>
-                    . Consulta el archivo <code className="text-xs font-semibold">CONFIGURACION_EMAILJS.md</code> para completarlo.
-                  </p>
-                </div>
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
               {/* Honeypot field hidden from human users */}

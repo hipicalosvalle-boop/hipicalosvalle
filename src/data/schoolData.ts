@@ -301,7 +301,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       },
       {
         heading: '4. Destinatarios y derechos',
-        body: 'El envío técnico del formulario se realiza a través del servicio EmailJS hacia el correo oficial hipicalosvalle@gmail.com. No cedemos tus datos a terceros con fines comerciales. Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación u oposición escribiendo a hipicalosvalle@gmail.com.',
+        body: 'El envío técnico del formulario se realiza a través del servicio Resend hacia el correo oficial hipicalosvalle@gmail.com. No cedemos tus datos a terceros con fines comerciales. Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación u oposición escribiendo a hipicalosvalle@gmail.com.',
       },
     ],
   },
